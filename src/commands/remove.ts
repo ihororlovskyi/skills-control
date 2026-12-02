@@ -279,7 +279,9 @@ export const removeCommand = defineCommand({
     const lockPath = scopeLockPath(isGlobal, process.cwd());
     const badLock = lockReadError(lockPath);
     if (badLock !== null) {
-      console.error(`skl rm: cannot read ${isGlobal ? '.agents/.skill-lock.json' : 'skills-lock.json'}: ${badLock}`);
+      console.error(
+        `skl rm: cannot read ${isGlobal ? '.agents/.skill-lock.json' : 'skills-lock.json'}: ${badLock}`,
+      );
       process.exit(1);
     }
 
