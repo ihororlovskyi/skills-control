@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -17,17 +17,23 @@ beforeEach(() => mkdirSync(TMP, { recursive: true }));
 afterEach(() => rmSync(TMP, { recursive: true, force: true }));
 
 describe('lockReadError', () => {
+  let dir = '';
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'skl-lock-err-'));
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
   it('is null for a readable lock and a missing file', () => {
-    const path = join(TMP, 'ok.json');
+    const path = join(dir, 'ok.json');
     writeFileSync(path, JSON.stringify({ skills: { a: {} } }));
     expect(lockReadError(path)).toBeNull();
-    expect(lockReadError(join(TMP, 'missing.json'))).toBeNull();
+    expect(lockReadError(join(dir, 'missing.json'))).toBeNull();
   });
 
   it.each(['{bad', '{}', '[]', 'null', '{"skills":null}', '{"skills":[]}'])(
     'rejects %s',
     (text) => {
-      const path = join(TMP, 'bad.json');
+      const path = join(dir, 'bad.json');
       writeFileSync(path, text);
       expect(lockReadError(path)).toEqual(expect.any(String));
     },
