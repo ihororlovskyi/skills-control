@@ -144,7 +144,7 @@ Per-skill ambient token cost (`name` + `description`, chars/3), sorted descendin
 Skill usage from agent session logs, multiplied by cost.
 
 ```sh
-npx -y skl-x usage -a claude -p 7d
+npx -y skl-x usage -p 7d
 npx -y skl-x usage -a codex --mode activations
 ```
 
