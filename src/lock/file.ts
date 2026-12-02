@@ -15,6 +15,16 @@ export function readLock(path: string): LockFile {
   return JSON.parse(readFileSync(path, 'utf8')) as LockFile;
 }
 
+// The reason a lock cannot be read (not JSON, a directory, no permission), or null when it can
+export function lockReadError(path: string): string | null {
+  try {
+    readLock(path);
+    return null;
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
+  }
+}
+
 function serialize(lock: LockFile): string {
   return `${JSON.stringify(lock, null, 2)}\n`;
 }

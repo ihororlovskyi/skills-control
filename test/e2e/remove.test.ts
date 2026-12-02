@@ -51,6 +51,17 @@ describe('skl rm', () => {
     expect(Object.keys(lock.skills)).not.toContain('skill-foo');
   });
 
+  it('reports a broken skills-lock.json without a stack trace and removes nothing', () => {
+    writeFileSync(join(TMP, 'skills-lock.json'), '{bad');
+    for (const args of [['rm', '--yes', 'skill-foo'], ['rm', '--yes', '.']]) {
+      const { stderr, exitCode } = run(args, TMP);
+      expect(exitCode).toBe(1);
+      expect(stderr).toContain('skl rm: cannot read skills-lock.json: ');
+      expect(stderr).not.toContain('    at ');
+    }
+    expect(existsSync(join(TMP, '.claude/skills/skill-foo'))).toBe(true);
+  });
+
   it('reports "not found" when a location is missing', () => {
     const { stdout, exitCode } = run(['rm', '--yes', 'skill-baz'], TMP);
     expect(exitCode).toBe(0);

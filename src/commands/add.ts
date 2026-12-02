@@ -3,7 +3,7 @@ import { lookup } from 'node:dns/promises';
 import { existsSync, lstatSync, readdirSync, readlinkSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { readLock } from '../lock/file';
+import { lockReadError, readLock } from '../lock/file';
 import { cyan, gray } from '../utils/ansi';
 import { rmSkillDir } from '../utils/fs-rm';
 import { extractMode } from '../utils/mode';
@@ -449,6 +449,15 @@ export async function runAdd(argv: string[], deps: AddDeps = {}): Promise<number
   }
   const spawn = deps.spawn ?? defaultSpawn;
   const scope = addScope(args, deps);
+  // sm and md read the lock before and after npx; stop before npx runs instead of crashing.
+  // lg takes its snapshot in a try and only drops the table
+  if (mode.mode !== 'lg') {
+    const bad = lockReadError(scope.lockPath);
+    if (bad !== null) {
+      console.error(`skl add: cannot read ${scope.lockLabel}: ${bad}`);
+      return 1;
+    }
+  }
   if (mode.mode === 'md') return runMd(args, spawn, scope, deps.online ?? defaultOnline);
   if (mode.mode === 'sm') return runSm(args, spawn, scope);
   return runLg(args, spawn, scope);

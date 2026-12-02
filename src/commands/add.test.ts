@@ -549,6 +549,27 @@ describe('runAdd - sm mode', () => {
   });
 });
 
+describe('runAdd - broken skills-lock.json', () => {
+  for (const m of ['sm', 'md'] as const) {
+    it(`-m ${m} reports it, exits 1 and does not run npx`, async () => {
+      writeFileSync(join(proj, 'skills-lock.json'), '{bad');
+      const spawn = vi.fn(ok);
+      expect(await runAdd(['sentimony/skills', '-y', '-m', m], { spawn, cwd: proj })).toBe(1);
+      expect(spawn).not.toHaveBeenCalled();
+      const msg = String(vi.mocked(console.error).mock.calls[0]?.[0]);
+      expect(msg).toMatch(/^skl add: cannot read skills-lock\.json: /);
+      expect(msg).not.toContain('\n    at ');
+    });
+  }
+
+  it('-m lg still runs npx', async () => {
+    writeFileSync(join(proj, 'skills-lock.json'), '{bad');
+    const spawn = vi.fn(ok);
+    expect(await runAdd(['sentimony/skills', '-y'], { spawn, cwd: proj })).toBe(0);
+    expect(spawn).toHaveBeenCalledOnce();
+  });
+});
+
 describe('removedInstallMessage', () => {
   it('points install and i to skl add, and their -ln/--link to skl sln', () => {
     expect(removedInstallMessage('i', ['sentimony/skills', '-y'])).toBe(

@@ -11,7 +11,7 @@ import {
   symlinkSync,
 } from 'node:fs';
 import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
-import { readLock, removeSkillFromLock } from '../lock/file';
+import { lockReadError, readLock, removeSkillFromLock } from '../lock/file';
 import { createConfirmer } from '../utils/confirm';
 import { rmSkillDir } from '../utils/fs-rm';
 import { extractMode, type OutputMode } from '../utils/mode';
@@ -464,6 +464,11 @@ export async function runSymlink(argv: string[], deps: SymlinkDeps = {}): Promis
   }
   // a lock entry would bring a copy back over the link on the next add or update
   const lockPath = join(cwd, 'skills-lock.json');
+  const badLock = lockReadError(lockPath);
+  if (badLock !== null) {
+    console.error(`${PREFIX}: cannot read skills-lock.json: ${badLock}`);
+    return 1;
+  }
   const inLock = Object.keys(readLock(lockPath).skills);
   const lockHits = names.filter((n) => inLock.includes(n));
   if ((deleted.length > 0 || lockHits.length > 0) && !yes) {

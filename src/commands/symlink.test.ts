@@ -189,6 +189,14 @@ describe('planSymlinks / runSymlink', () => {
     });
   });
 
+  it('reports a broken skills-lock.json, exits 1 and links nothing', async () => {
+    writeFileSync(join(proj, 'skills-lock.json'), '{bad');
+    expect(await runSymlink(['../clone', '-s', 'tdd', '-y'], { cwd: proj })).toBe(1);
+    const msg = String(vi.mocked(console.error).mock.calls[0]?.[0]);
+    expect(msg).toMatch(/^skl sln: cannot read skills-lock\.json: /);
+    expect(existsSync(join(proj, '.agents/skills/tdd'))).toBe(false);
+  });
+
   it('links into both dirs, replaces a copy with -y and skips space-prefixed names', async () => {
     mkdirSync(join(proj, '.agents/skills/tdd'), { recursive: true });
     writeFileSync(join(proj, '.agents/skills/tdd/SKILL.md'), 'copy');
