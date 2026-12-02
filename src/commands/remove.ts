@@ -1,7 +1,7 @@
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { defineCommand } from 'citty';
-import { countLockLinesToRemove, readLock, removeSkillFromLock } from '../lock/file';
+import { countLockLinesToRemove, lockReadError, readLock, removeSkillFromLock } from '../lock/file';
 import { gray, green, red, yellow } from '../utils/ansi';
 import { createConfirmer } from '../utils/confirm';
 import { discoverSkills } from '../utils/discover-skills';
@@ -277,6 +277,13 @@ export const removeCommand = defineCommand({
     }
 
     const lockPath = scopeLockPath(isGlobal, process.cwd());
+    const badLock = lockReadError(lockPath);
+    if (badLock !== null) {
+      console.error(
+        `skl rm: cannot read ${isGlobal ? '.agents/.skill-lock.json' : 'skills-lock.json'}: ${badLock}`,
+      );
+      process.exit(1);
+    }
 
     let targets: SkillTarget[] = all
       ? collectAllTargets(isGlobal, lockPath)

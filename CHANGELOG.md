@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+1. A broken `skills-lock.json` (for example `{bad`) no longer ends `skl add -m sm`, `skl add -m md`,
+   `skl sln` and `skl rm` with a `SyntaxError` stack trace. They print
+   `skl <command>: cannot read skills-lock.json: <reason>` and exit 1 before anything is installed,
+   linked or removed (`npx` is not run). `skl add` in the default `lg` mode keeps running `npx` and
+   only skips the table, as before.
+
 ## 0.4.16 (2026-11-15)
 
 ### Changed
