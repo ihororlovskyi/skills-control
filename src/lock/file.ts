@@ -18,8 +18,10 @@ export function readLock(path: string): LockFile {
 // The reason a lock cannot be read (not JSON, a directory, no permission), or null when it can
 export function lockReadError(path: string): string | null {
   try {
-    readLock(path);
-    return null;
+    const lock: unknown = readLock(path);
+    const skills = (lock as { skills?: unknown } | null)?.skills;
+    if (typeof skills === 'object' && skills !== null && !Array.isArray(skills)) return null;
+    return 'no "skills" object';
   } catch (e) {
     return e instanceof Error ? e.message : String(e);
   }

@@ -1,10 +1,11 @@
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   countLockLinesToRemove,
   getLockPath,
+  lockReadError,
   readLock,
   removeSkillFromLock,
   writeLock,
@@ -14,6 +15,24 @@ const TMP = join(tmpdir(), `skillum-lock-${Date.now()}`);
 
 beforeEach(() => mkdirSync(TMP, { recursive: true }));
 afterEach(() => rmSync(TMP, { recursive: true, force: true }));
+
+describe('lockReadError', () => {
+  it('is null for a readable lock and a missing file', () => {
+    const path = join(TMP, 'ok.json');
+    writeFileSync(path, JSON.stringify({ skills: { a: {} } }));
+    expect(lockReadError(path)).toBeNull();
+    expect(lockReadError(join(TMP, 'missing.json'))).toBeNull();
+  });
+
+  it.each(['{bad', '{}', '[]', 'null', '{"skills":null}', '{"skills":[]}'])(
+    'rejects %s',
+    (text) => {
+      const path = join(TMP, 'bad.json');
+      writeFileSync(path, text);
+      expect(lockReadError(path)).toEqual(expect.any(String));
+    },
+  );
+});
 
 describe('readLock', () => {
   it('returns empty skills when file does not exist', () => {
